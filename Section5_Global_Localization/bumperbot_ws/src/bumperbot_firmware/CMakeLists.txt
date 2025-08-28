@@ -15,7 +15,8 @@ find_package(hardware_interface REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(PkgConfig)
-pkg_check_modules(SERIAL libserial)
+# pkg_check_modules(SERIAL libserial)
+pkg_check_modules(SERIAL REQUIRED libserial)
 
 ament_python_install_package(${PROJECT_NAME})
 
@@ -26,8 +27,13 @@ target_include_directories(${PROJECT_NAME} PRIVATE
   include
   "${SERIAL_INCLUDE_DIRS}"
 )
+# target_link_libraries(${PROJECT_NAME}
+#  "${SERIAL_LDFLAGS}")
+
 target_link_libraries(${PROJECT_NAME}
- "${SERIAL_LDFLAGS}")
+ ${SERIAL_LIBRARIES})
+
+
 ament_target_dependencies(${PROJECT_NAME}
   hardware_interface
   pluginlib
@@ -41,8 +47,18 @@ add_executable(simple_serial_receiver src/simple_serial_receiver.cpp)
 ament_target_dependencies(simple_serial_receiver rclcpp std_msgs)
 target_include_directories(simple_serial_receiver PUBLIC
  "${SERIAL_INCLUDE_DIRS}")
+
+
 target_link_libraries(simple_serial_receiver
- "${SERIAL_LDFLAGS}")
+ ${SERIAL_LIBRARIES})
+
+
+#  target_link_libraries(${PROJECT_NAME}
+#  "${SERIAL_LDFLAGS}")
+# ament_target_dependencies
+
+# target_link_libraries(simple_serial_receiver
+#  "${SERIAL_LDFLAGS}")
 
 add_executable(simple_serial_transmitter src/simple_serial_transmitter.cpp)
 ament_target_dependencies(simple_serial_transmitter rclcpp std_msgs)
@@ -50,6 +66,9 @@ target_include_directories(simple_serial_transmitter PUBLIC
  "${SERIAL_INCLUDE_DIRS}")
 target_link_libraries(simple_serial_transmitter
  "${SERIAL_LDFLAGS}")
+
+ target_link_libraries(simple_serial_transmitter
+ ${SERIAL_LIBRARIES})
 
 install(
   TARGETS ${PROJECT_NAME}
